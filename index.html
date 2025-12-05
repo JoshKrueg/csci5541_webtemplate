@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html lang=" en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NLP Class Project | Fall 2024 CSCI 5541 | University of Minnesota</title>
+
+  <link rel="stylesheet" href="./files/bulma.min.css" />
+
+  <link rel="stylesheet" href="./files/styles.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com/">
+  <link href="./files/css2" rel="stylesheet">
+  <!DOCTYPE html>
+  <!-- Project web page generated from poster + code (cleaned) -->
+  <html lang="en-US">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LLM-Augmented Active Learning — CSCI 5541 Project</title>
+
+    <link rel="stylesheet" href="./files/bulma.min.css" />
+    <link rel="stylesheet" href="./files/styles.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com/">
+    <base href="." target="_blank">
+  </head>
+
+  <body>
+    <div>
+      <div class="wrapper">
+        <h1 style="font-family: 'Lato', sans-serif;">LLM-Augmented Active Learning for Email Topic Classification</h1>
+        <h4 style="font-family: 'Lato', sans-serif;">Fall 2024 — CSCI 5541 NLP: Class Project</h4>
+        <h4 style="font-family: 'Lato', sans-serif;">Team: Actively Learning</h4>
+
+        <div class="authors-wrapper">
+          <div class="author-container">
+            <div class="author-image"><img src="" alt="Member 1"></div>
+            <p>Member 1</p>
+          </div>
+          <div class="author-container">
+            <div class="author-image"><img src="" alt="Member 2"></div>
+            <p>Member 2</p>
+          </div>
+          <div class="author-container">
+            <div class="author-image"><img src="" alt="Member 3"></div>
+            <p>Member 3</p>
+          </div>
+          <div class="author-container">
+            <div class="author-image"><img src="" alt="Member 4"></div>
+            <p>Member 4</p>
+          </div>
+        </div>
+
+        <br/>
+
+        <div class="authors-wrapper">
+          <div class="publication-links">
+            <span class="link-block">
+              <a href="./files/final_report.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark is-outlined">
+                <span>Final Report (placeholder)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://github.com/your-org/your-repo" target="_blank" class="external-link button is-normal is-rounded is-dark is-outlined">
+                <span>Code (GitHub)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="#" target="_blank" class="external-link button is-normal is-rounded is-dark is-outlined">
+                <span>Model Weights (placeholder)</span>
+              </a>
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="wrapper">
+      <hr>
+
+      <h2 id="abstract">Abstract</h2>
+      <p>We investigate reducing human labeling effort on an email topic classification task by augmenting pool-based active learning with LLM-generated (synthetic) labels and LLM-guided human selection. Using a K-Means initialization and a robust, calibrated SVM student model, we show LLM-augmented strategies increase label efficiency in simulation experiments (see plots below).</p>
+
+      <hr>
+
+      <h2 id="teaser">Teaser Figure</h2>
+      <p>A high-level schematic: embeddings + SVM student are combined with LLM synthetic labeling and LLM strategic selection to reduce human labeling needs.</p>
+      <p class="sys-img"><img src="./files/teaser.png" alt="Teaser image"></p>
+
+      <hr>
+
+      <h2 id="introduction">Introduction / Background / Motivation</h2>
+      <p><b>Goal:</b> Reduce human labels required for accurate email topic models by leveraging LLMs for labeling and selection.</p>
+      <p><b>Context:</b> Standard pool-based active learning selects uncertain examples from an embedding space (we use precomputed embeddings in `embeddings_matrix.npy`). However, many examples can be reliably labeled by a modern LLM — if used carefully this can save human effort.</p>
+      <p><b>Impact:</b> Lower annotation cost and faster iterations for domain-specific classifiers while maintaining accuracy.</p>
+
+      <hr>
+
+      <h2 id="approach">Approach</h2>
+      <p><b>Pipeline:</b> (1) precompute embeddings, (2) initialize labeled set with K-Means centroids, (3) train a robust SVM (wrapped with calibration), (4) run active learning iterations where we either query humans (uncertainty or LLM-strategic selection) or request batch LLM labels, (5) re-train with weighted synthetic labels.</p>
+      <p><b>Key components (files):</b> `active_learning_helpers.py` (core AL loops and LLM helpers), `active_learning.ipynb` (notebook demonstrating runs), `embeddings_matrix.npy` (precomputed embeddings), `full_dataset.csv` (source data with `subject` and `body`).</p>
+      <p><b>LLM usage:</b> We use a Gemini flash model for batched JSON output. The LLM returns synthetic labels for many items and a separate strategic-selection prompt can return which items to send to humans.</p>
+
+      <hr>
+
+      <h2 id="results">Results</h2>
+      <p><b>Evaluation:</b> Simulated experiments compare (1) standard uncertainty sampling AL, (2) LLM-augmented labeling AL, and (3) LLM-strategic AL. We measure accuracy on held-out data vs number of human labels.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align: center"><strong>Experiment</strong></th>
+            <th style="text-align: center">Standard AL</th>
+            <th style="text-align: center">LLM-Labeling AL</th>
+            <th style="text-align: center">LLM-Strategic AL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align: center"><strong>Metric</strong></td>
+            <td style="text-align: center">Accuracy vs Labels</td>
+            <td style="text-align: center">Accuracy vs Labels</td>
+            <td style="text-align: center">Accuracy vs Labels</td>
+          </tr>
+          <tr>
+            <td style="text-align: center"><strong>Notes</strong></td>
+            <td style="text-align: center">Baseline uncertainty sampling</td>
+            <td style="text-align: center">LLM provides synthetic labels (discounted weight)</td>
+            <td style="text-align: center">LLM selects which examples humans should label</td>
+          </tr>
+        </tbody>
+        <caption>Table 1. Summary of experiment conditions</caption>
+      </table>
+
+      <br>
+      <div style="text-align: center;">
+        <img style="height: 300px;" alt="Results plot" src="./files/results.png">
+        <p class="acknowledgement">Figure: Example accuracy curves (notebook `active_learning.ipynb` reproduces these runs).</p>
+      </div>
+
+      <hr>
+
+      <h2 id="conclusion">Conclusion and Future Work</h2>
+      <p>LLM-augmented active learning shows promise to reduce human labeling budgets. Reproducibility requires the `full_dataset.csv`, `embeddings_matrix.npy`, and a (possibly paid) LLM API key to recreate synthetic-label experiments. Future work: improved prompt engineering, calibration of synthetic label weights, and an interactive human-in-the-loop labeling UI.</p>
+
+      <hr>
+
+      <p><b>Run instructions (notebook):</b> Open `active_learning.ipynb`, ensure `full_dataset.csv` and `embeddings_matrix.npy` are present, set `API_KEY` in the notebook before running LLM-augmented experiments. The notebook demonstrates calls to `run_active_learning_simulation`, `run_llm_augmented_al`, and `run_llm_strategic_al`.</p>
+
+    </div>
+
+  </body>
+  </html>
+
+<hr>
+
+
+  </div>
+  
+
+
+</body></html>
